@@ -1,0 +1,11 @@
+{
+  "name": "ai-automation-diagnostic-tests",
+  "version": "1.0.0",
+  "description": "Property-based tests for AI Automation Diagnostic App",
+  "scripts": {
+    "test": "node tests.js"
+  },
+  "devDependencies": {
+    "fast-check": "^3.22.0"
+  }
+}
