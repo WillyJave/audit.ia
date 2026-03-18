@@ -16,7 +16,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   'ADOPCIÓN IA':  'text-pink-400',
 }
 
-const WORD_DELAY_MS = 120 // ms between each word appearing
+const WORD_DELAY_MS = 28 // fallback ms per char
 
 interface FollowupState {
   decision: FollowupDecision
@@ -82,7 +82,7 @@ export default function QuestionScreen({ index, session, onAnswerSubmitted, onCo
   const [followups, setFollowups] = useState<FollowupState[]>([])
   const [evaluating, setEvaluating] = useState(false)
 
-  const categoryColor = CATEGORY_COLORS[question.category] ?? 'text-white/50'
+  const followupRef = useRef<HTMLDivElement | null>(null)
   const progress = ((index + 1) / 12) * 100
 
   // Start TTS — fetches audio once, replays from cache on subsequent calls
@@ -265,6 +265,7 @@ export default function QuestionScreen({ index, session, onAnswerSubmitted, onCo
     setEvaluating(false)
     if (decision.type !== 'none') {
       setFollowups([{ decision, answer: '', submitted: false, responseId: null }])
+      setTimeout(() => followupRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
     } else {
       onComplete(index + 1)
     }
@@ -287,15 +288,7 @@ export default function QuestionScreen({ index, session, onAnswerSubmitted, onCo
     try { id = await insertResponse(record) } catch { /* continue */ }
     onAnswerSubmitted({ ...record, id: id ?? undefined })
     const updated = followups.map((f, i) => i === fuIndex ? { ...f, submitted: true, responseId: id } : f)
-    if (fuIndex + 1 < 2) {
-      setEvaluating(true)
-      const decision = await evaluateFollowup(question, fu.answer.trim())
-      setEvaluating(false)
-      if (decision.type !== 'none') {
-        setFollowups([...updated, { decision, answer: '', submitted: false, responseId: null }])
-        return
-      }
-    }
+    // Only allow 1 follow-up — go to next question after it's answered
     setFollowups(updated)
     onComplete(index + 1)
   }
@@ -331,7 +324,7 @@ export default function QuestionScreen({ index, session, onAnswerSubmitted, onCo
       <div className="flex-1 flex flex-col justify-center px-8 md:px-16 lg:px-24 pt-20 pb-10 w-full max-w-5xl mx-auto">
 
         {/* Category label */}
-        <p className={`text-xs font-bold tracking-widest uppercase mb-6 ${categoryColor}`}>
+        <p className={`text-xs font-bold tracking-widest uppercase mb-6 ${CATEGORY_COLORS[question.category] ?? 'text-white/50'}`}>
           {question.category}
         </p>
 
@@ -437,7 +430,7 @@ export default function QuestionScreen({ index, session, onAnswerSubmitted, onCo
 
             {/* Follow-ups */}
             {followups.map((fu, i) => (
-              <div key={i} className="mt-8 animate-fade-in">
+              <div key={i} ref={i === 0 ? followupRef : undefined} className="mt-8 animate-fade-in">
                 <p className="text-lg font-medium text-purple-200 leading-relaxed mb-3">
                   ↳ {fu.decision.type !== 'none' && (fu.decision as { text: string }).text}
                 </p>
