@@ -61,7 +61,6 @@ export default function Home() {
           onAnswerSubmitted={handleAnswerSubmitted}
           onComplete={handleQuestionComplete}
           onBack={handleBack}
-          canGoBack={history.length > 0 || true}
         />
       )}
       {screen === 'end' && (
