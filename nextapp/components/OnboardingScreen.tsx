@@ -11,15 +11,16 @@ interface Props {
 export default function OnboardingScreen({ sessionId, onComplete }: Props) {
   const [name, setName] = useState('')
   const [role, setRole] = useState('')
+  const [empresa, setEmpresa] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const canSubmit = name.trim().length > 0 && role.trim().length > 0
+  const canSubmit = name.trim().length > 0 && role.trim().length > 0 && empresa.trim().length > 0
 
   async function handleSubmit() {
     if (!canSubmit) return
     setLoading(true)
     try {
-      const respondentId = await insertRespondent({ name: name.trim(), role: role.trim(), session_id: sessionId })
+      const respondentId = await insertRespondent({ name: name.trim(), role: role.trim(), empresa: empresa.trim(), session_id: sessionId })
       onComplete(respondentId, name.trim())
     } catch {
       onComplete(null, name.trim())
@@ -50,6 +51,16 @@ export default function OnboardingScreen({ sessionId, onComplete }: Props) {
               placeholder="Tu nombre completo"
               value={name}
               onChange={e => setName(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && canSubmit && handleSubmit()}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-white/70">Empresa *</label>
+            <input
+              className="bg-white/6 border border-white/15 rounded-xl px-4 py-3 text-white text-base outline-none focus:border-purple-500/60 placeholder:text-white/30"
+              placeholder="Nombre de tu empresa u organización"
+              value={empresa}
+              onChange={e => setEmpresa(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && canSubmit && handleSubmit()}
             />
           </div>
